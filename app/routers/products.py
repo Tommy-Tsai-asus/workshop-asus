@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Callable, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 
@@ -7,10 +7,15 @@ from app.repository import get_product, list_products
 
 router = APIRouter(prefix="/products", tags=["products"])
 
+_SORT_KEYS: dict[str, Callable[[Product], object]] = {
+    "name": lambda p: p.name,
+    "price": lambda p: p.price,
+}
+
 
 @router.get("", response_model=ProductPage)
 def read_products(
-    q: Annotated[str | None, Query()] = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
     sort: Annotated[Literal["name", "price"] | None, Query()] = None,
     order: Annotated[Literal["asc", "desc"], Query()] = "asc",
     page: Annotated[int, Query(ge=1)] = 1,
@@ -25,7 +30,7 @@ def read_products(
         ]
 
     if sort is not None:
-        products = sorted(products, key=lambda p: getattr(p, sort), reverse=(order == "desc"))
+        products = sorted(products, key=_SORT_KEYS[sort], reverse=(order == "desc"))
 
     total = len(products)
     start = (page - 1) * page_size
