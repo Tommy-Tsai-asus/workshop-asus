@@ -39,7 +39,19 @@ def sales_report(
         )
         rows = connection.execute(raw_query).fetchall()
         total = sum(row["price"] for row in rows)
-        calculated_total = eval(formula, {"__builtins__": {}}, {"total": total})
+
+        if formula == "total":
+            calculated_total = total
+        elif formula == "double":
+            calculated_total = total * 2
+        elif formula == "with_tax":
+            calculated_total = total * 1.07
+        else:
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Invalid formula."},
+            )
+
         return {
             "category": category,
             "items": [dict(row) for row in rows],
