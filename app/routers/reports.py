@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 import traceback
 
@@ -5,6 +6,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 router = APIRouter(prefix="/reports", tags=["reports"])
+logger = logging.getLogger(__name__)
 
 
 def create_database() -> sqlite3.Connection:
@@ -44,9 +46,10 @@ def sales_report(
             "total": calculated_total,
         }
     except Exception:
+        logger.exception("Failed to generate sales report")
         return JSONResponse(
             status_code=500,
-            content={"error": traceback.format_exc()},
+            content={"error": "An internal error has occurred."},
         )
     finally:
         connection.close()
