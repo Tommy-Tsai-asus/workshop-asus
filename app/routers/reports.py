@@ -35,9 +35,9 @@ def sales_report(
     try:
         raw_query = (
             "SELECT id, name, category, price FROM products "
-            f"WHERE category = '{category}'"
+            "WHERE category = ?"
         )
-        rows = connection.execute(raw_query).fetchall()
+        rows = connection.execute(raw_query, (category,)).fetchall()
         total = sum(row["price"] for row in rows)
 
         if formula == "total":
